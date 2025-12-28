@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Server",
+            "request": "launch",
+            "mainClass": "Server.Server",
+            "projectName": "MultipleChoiceTest-master",
+            "vmArgs": "-Dfile.encoding=UTF-8"
+        },
+        {
+            "type": "java",
+            "name": "Run Client (Main)",
+            "request": "launch", 
+            "mainClass": "Views.Main",
+            "projectName": "MultipleChoiceTest-master",
+            "vmArgs": "-Dfile.encoding=UTF-8"
+        }
+    ]
+}

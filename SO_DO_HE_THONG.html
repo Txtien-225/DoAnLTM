@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sơ đồ hệ thống - Hệ thống thi trắc nghiệm</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #ecf0f1;
+            border-left: 5px solid #3498db;
+        }
+        h3 {
+            color: #555;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            overflow-x: auto;
+        }
+        .mermaid {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .note h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .export-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .export-btn:hover {
+            background: #218838;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <button class="export-btn" onclick="window.print()">🖨️ In / Lưu PDF</button>
+    
+    <div class="container">
+        <h1>📊 Sơ đồ hệ thống - Hệ thống thi trắc nghiệm</h1>
+        
+        <div class="note">
+            <h4>💡 Hướng dẫn:</h4>
+            <ul>
+                <li>File này hiển thị tất cả các sơ đồ dưới dạng hình ảnh</li>
+                <li>Click chuột phải vào sơ đồ để lưu hình ảnh</li>
+                <li>Nhấn nút "In / Lưu PDF" ở góc trên để xuất file PDF</li>
+                <li>Có thể zoom in/out bằng Ctrl + Mouse Wheel</li>
+            </ul>
+        </div>
+
+        <h2>1. Use Case Diagram (Sơ đồ Use Case)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+graph TB
+    subgraph "Hệ thống thi trắc nghiệm"
+        UC1[Kết nối Server]
+        UC2[Đăng nhập]
+        UC3[Đăng ký tài khoản]
+        UC4[Làm bài thi]
+        UC5[Xem lịch sử thi]
+        UC6[Xem bảng xếp hạng]
+        UC7[Thêm câu hỏi]
+        UC8[Xem thống kê]
+    end
+    
+    subgraph "Người dùng"
+        SV[Sinh viên]
+        GV[Giáo viên]
+    end
+    
+    SV --> UC1
+    SV --> UC2
+    SV --> UC3
+    SV --> UC4
+    SV --> UC5
+    SV --> UC6
+    
+    GV --> UC1
+    GV --> UC2
+    GV --> UC7
+    GV --> UC8
+            </div>
+        </div>
+
+        <h2>2. Sequence Diagrams (Sơ đồ tuần tự)</h2>
+        
+        <h3>2.1. Luồng kết nối Server</h3>
+        <div class="diagram-container">
+            <div class="mermaid">
+sequenceDiagram
+    participant C as Client<br/>(FormSignIn)
+    participant S as Server
+    participant DB as SQL Server
+    
+    C->>S: Kết nối Socket (IP, Port)
+    C->>S: "testconnection" + sqlUser + sqlPass
+    S->>DB: Test connection với credentials
+    DB-->>S: Kết quả kết nối
+    S->>S: Lưu sqlUser, sqlPass vào MyConnection
+    S-->>C: "SUCCESS" hoặc "FAILED"
+    C->>C: Enable/Disable nút Đăng nhập
+            </div>
+        </div>
+
+        <h3>2.2. Luồng đăng nhập</h3>
+        <div class="diagram-container">
+            <div class="mermaid">
+sequenceDiagram
+    participant C as Client<br/>(FormSignIn)
+    participant S as Server
+    participant DB as SQL Server
+    
+    C->>S: Kết nối Socket
+    C->>S: "signin" + username + password
+    S->>DB: SELECT FROM SINHVIEN WHERE Username=?
+    alt Tìm thấy sinh viên
+        DB-->>S: Dữ liệu sinh viên
+        S->>DB: SELECT lịch sử thi (BANGDIEM)
+        DB-->>S: Danh sách Record
+        S->>S: Tạo Student object + Records
+    else Không tìm thấy
+        S->>DB: SELECT FROM GIAOVIEN WHERE Username=?
+        alt Tìm thấy giáo viên
+            DB-->>S: Dữ liệu giáo viên
+            S->>S: Tạo Student object (MAGV)
+        else Không tìm thấy
+            S->>S: Student = null
+        end
+    end
+    S-->>C: Student object (hoặc null)
+    alt Student != null
+        alt MASV startsWith "GV"
+            C->>C: Mở FormTeacher
+        else MASV startsWith "SV"
+            C->>C: Mở FormBeginTest
+        end
+    else Student == null
+        C->>C: Hiển thị lỗi "Sai tên đăng nhập hoặc mật khẩu"
+    end
+            </div>
+        </div>
+
+        <h3>2.3. Luồng đăng ký tài khoản</h3>
+        <div class="diagram-container">
+            <div class="mermaid">
+sequenceDiagram
+    participant C as Client<br/>(FormRegister)
+    participant S as Server
+    participant DB as SQL Server
+    
+    C->>C: Validate dữ liệu (họ tên, password match)
+    C->>C: Tách họ/tên, format ngày sinh
+    C->>S: Kết nối Socket
+    C->>S: "register" + ho + ten + dobStr + diachi + phone + email + maKhoa + username + password
+    S->>DB: SELECT kiểm tra username đã tồn tại?
+    alt Username đã tồn tại
+        DB-->>S: Có kết quả
+        S-->>C: "EXISTS"
+        C->>C: Hiển thị lỗi "Username đã tồn tại"
+    else Username chưa tồn tại
+        S->>DB: SELECT MAX(MASV) để tạo mã mới
+        DB-->>S: MASV cuối cùng (VD: SV005)
+        S->>S: Tạo MASV mới (VD: SV006)
+        S->>DB: INSERT INTO SINHVIEN (MASV, HO, TEN, ...)
+        alt INSERT thành công
+            DB-->>S: result > 0
+            S-->>C: "SUCCESS"
+            C->>C: Hiển thị thông báo thành công, đóng form
+        else INSERT thất bại
+            DB-->>S: result <= 0
+            S-->>C: "FAILED"
+            C->>C: Hiển thị lỗi "Đăng ký thất bại"
+        end
+    end
+            </div>
+        </div>
+
+        <h3>2.4. Luồng làm bài thi</h3>
+        <div class="diagram-container">
+            <div class="mermaid">
+sequenceDiagram
+    participant C as Client<br/>(FormBeginTest)
+    participant S as Server
+    participant DB as SQL Server
+    participant T as FormTest
+    
+    C->>C: Chọn trình độ (A/B/C)
+    C->>S: Kết nối Socket
+    C->>S: "gettest" + level
+    S->>DB: SELECT TOP 10 * FROM BODE WHERE TRINHDO=? AND MAMH='JAVA' ORDER BY NEWID()
+    DB-->>S: 10 câu hỏi ngẫu nhiên
+    S->>S: Tạo Exam object với MultipleChoiceQuestion
+    S-->>C: Exam object
+    C->>C: Lưu vào Main.test
+    C->>T: Mở FormTest
+    
+    loop Cho mỗi câu hỏi (1-10)
+        T->>T: Hiển thị câu hỏi + 4 đáp án
+        T->>T: Timer đếm ngược 30 giây
+        alt Người dùng chọn đáp án
+            T->>T: Lưu đáp án đã chọn
+        else Hết giờ
+            T->>T: Tự động chuyển câu tiếp
+        end
+        T->>T: Chuyển câu tiếp theo
+    end
+    
+    T->>T: Tính điểm (mỗi câu đúng = 10 điểm)
+    T->>S: Kết nối Socket
+    T->>S: "write" + studentId + datetime + score + level
+    S->>DB: INSERT INTO BANGDIEM (MASV, MAMH, NGAYTHI, DIEMTHI, TRINHDO, SOCAUDUNG, TONGCAU)
+    DB-->>S: INSERT thành công
+    S->>DB: SELECT lịch sử thi mới nhất
+    DB-->>S: Danh sách Record
+    S-->>T: ArrayList<Record>
+    T->>T: Mở FormResult hiển thị kết quả
+            </div>
+        </div>
+
+        <h3>2.5. Luồng giáo viên thêm câu hỏi</h3>
+        <div class="diagram-container">
+            <div class="mermaid">
+sequenceDiagram
+    participant C as Client<br/>(FormTeacher)
+    participant S as Server
+    participant DB as SQL Server
+    
+    C->>C: Nhập: nội dung, A, B, C, D, đáp án đúng, trình độ
+    C->>C: Validate dữ liệu không rỗng
+    C->>S: Kết nối Socket
+    C->>S: "addquestion" + magv + noidung + A + B + C + D + dapan + trinhdo
+    S->>S: Escape ký tự đặc biệt (SQL injection prevention)
+    S->>DB: INSERT INTO BODE (MAMH, MAGV, NOIDUNG, A, B, C, D, DAP_AN, TRINHDO)
+    alt INSERT thành công
+        DB-->>S: result > 0
+        S-->>C: "SUCCESS"
+        C->>C: Hiển thị "Thêm câu hỏi thành công"
+        C->>C: Xóa form
+    else INSERT thất bại
+        DB-->>S: result <= 0
+        S-->>C: "FAILED"
+        C->>C: Hiển thị "Thêm câu hỏi thất bại"
+    end
+            </div>
+        </div>
+
+        <h3>2.6. Luồng xem bảng xếp hạng</h3>
+        <div class="diagram-container">
+            <div class="mermaid">
+sequenceDiagram
+    participant C as Client<br/>(FormStats)
+    participant S as Server
+    participant DB as SQL Server
+    
+    C->>C: Mở FormStats
+    loop Cho mỗi trình độ (A, B, C)
+        C->>S: Kết nối Socket
+        C->>S: "getstats" + trinhdo
+        S->>DB: SELECT TOP 3 sv.HO + ' ' + sv.TEN, MAX(bd.DIEMTHI) AS DIEMMAX<br/>FROM BANGDIEM bd JOIN SINHVIEN sv<br/>WHERE bd.TRINHDO = ?<br/>GROUP BY sv.MASV, sv.HO, sv.TEN<br/>ORDER BY DIEMMAX DESC
+        DB-->>S: Top 3 sinh viên
+        S->>S: Format: "1. Họ tên - điểm\n2. ..."
+        S-->>C: String kết quả
+        C->>C: Hiển thị trong TextArea tương ứng
+    end
+            </div>
+        </div>
+
+        <h2>3. Activity Diagram (Sơ đồ hoạt động)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart TD
+    Start([Khởi động ứng dụng]) --> FormSignIn[FormSignIn]
+    FormSignIn --> Connect{Test kết nối Server}
+    Connect -->|Thành công| EnableLogin[Enable nút Đăng nhập/Đăng ký]
+    Connect -->|Thất bại| ShowError[Hiển thị lỗi]
+    ShowError --> FormSignIn
+    
+    EnableLogin --> Choice{Chọn hành động}
+    Choice -->|Đăng nhập| SignIn[Đăng nhập]
+    Choice -->|Đăng ký| Register[Đăng ký]
+    
+    SignIn --> CheckUser{Kiểm tra User}
+    CheckUser -->|Sinh viên| FormBeginTest[FormBeginTest]
+    CheckUser -->|Giáo viên| FormTeacher[FormTeacher]
+    CheckUser -->|Sai thông tin| ShowError
+    
+    Register --> ValidateReg{Validate dữ liệu}
+    ValidateReg -->|Hợp lệ| SendReg[Gửi dữ liệu đăng ký]
+    ValidateReg -->|Không hợp lệ| ShowError
+    SendReg --> CheckExists{Username tồn tại?}
+    CheckExists -->|Có| ShowError
+    CheckExists -->|Không| InsertDB[INSERT vào DB]
+    InsertDB -->|Thành công| ShowSuccess[Thông báo thành công]
+    ShowSuccess --> FormSignIn
+    
+    FormBeginTest --> StudentChoice{Chọn chức năng}
+    StudentChoice -->|Bắt đầu thi| GetTest[Lấy đề thi]
+    StudentChoice -->|Lịch sử thi| GetHistory[Lấy lịch sử]
+    StudentChoice -->|Bảng xếp hạng| FormStats[FormStats]
+    StudentChoice -->|Đăng xuất| FormSignIn
+    
+    GetTest --> FormTest[FormTest - Làm bài]
+    FormTest --> Submit[Submit bài thi]
+    Submit --> WriteResult[Ghi kết quả vào DB]
+    WriteResult --> FormResult[FormResult]
+    FormResult --> FormBeginTest
+    
+    GetHistory --> FormRecord[FormRecord]
+    FormRecord --> FormBeginTest
+    
+    FormTeacher --> TeacherChoice{Chọn chức năng}
+    TeacherChoice -->|Thêm câu hỏi| AddQuestion[Thêm câu hỏi]
+    TeacherChoice -->|Xem thống kê| FormStats
+    TeacherChoice -->|Đăng xuất| FormSignIn
+    
+    AddQuestion --> ValidateQ{Validate câu hỏi}
+    ValidateQ -->|Hợp lệ| InsertQ[INSERT vào BODE]
+    ValidateQ -->|Không hợp lệ| ShowError
+    InsertQ -->|Thành công| ShowSuccess
+    ShowSuccess --> FormTeacher
+    
+    FormStats --> LoadTop3[Load Top 3 cho 3 trình độ]
+    LoadTop3 --> DisplayStats[Hiển thị kết quả]
+    DisplayStats --> Back{Quay lại}
+    Back -->|Từ giáo viên| FormTeacher
+    Back -->|Từ sinh viên| FormBeginTest
+            </div>
+        </div>
+
+        <h2>4. Class Diagram (Sơ đồ lớp)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+classDiagram
+    class Main {
+        +Student student
+        +Exam test
+        +String serverIP
+        +int serverPort
+        +String sqlUser
+        +String sqlPass
+        +main(String[] args)
+    }
+    
+    class Student {
+        -String studentId
+        -String studentName
+        -LocalDateTime dateOfBirth
+        -String address
+        -ArrayList~Record~ records
+        +getStudentId()
+        +setStudentId()
+        +getStudentName()
+        +setStudentName()
+        +getRecords()
+        +setRecords()
+    }
+    
+    class Exam {
+        -String level
+        -LocalDateTime datetime
+        -int score
+        -ArrayList~MultipleChoiceQuestion~ multipleChoiceQuestion
+        +getLevel()
+        +setLevel()
+        +getScore()
+        +setScore()
+    }
+    
+    class MultipleChoiceQuestion {
+        -String question
+        -HashMap~String,String~ choices
+        -String answer
+        +getQuestion()
+        +getChoices()
+        +getAnswer()
+    }
+    
+    class Record {
+        -LocalDate date
+        -LocalTime time
+        -int score
+        -String level
+        -String subjectName
+        +getDate()
+        +getScore()
+        +getSubjectName()
+    }
+    
+    class Server {
+        +main(String[] args)
+        -handleRequest(Socket client)
+    }
+    
+    class DBAccess {
+        -Connection con
+        -Statement stmt
+        +Update(String sql)
+        +Query(String sql)
+    }
+    
+    class MyConnection {
+        +String sqlUser
+        +String sqlPass
+        +getConnection() Connection
+    }
+    
+    class FormSignIn {
+        -Socket client
+        -DataInputStream dataInputStream
+        -DataOutputStream dataOutputStream
+        -ObjectInputStream objectInputStream
+        +btnConnectActionPerformed()
+        +btnSignInActionPerformed()
+        +btnRegisterActionPerformed()
+    }
+    
+    class FormRegister {
+        -Socket client
+        -DataOutputStream dataOutputStream
+        -ObjectInputStream objectInputStream
+        +btnRegisterActionPerformed()
+    }
+    
+    class FormBeginTest {
+        -Socket client
+        -DataOutputStream dataOutputStream
+        -ObjectInputStream objectInputStream
+        +startExam(String level)
+        +showHistory()
+    }
+    
+    class FormTest {
+        -Socket client
+        -int score
+        -int number
+        -int second
+        -Timer timer
+        +nextQuestion()
+        +writeResult()
+    }
+    
+    class FormTeacher {
+        -Socket client
+        -DataOutputStream dataOutputStream
+        -ObjectInputStream objectInputStream
+        +addQuestion()
+    }
+    
+    class FormStats {
+        -Socket client
+        -boolean isFromTeacher
+        +loadTop3()
+        +loadTop3ForLevel(String level)
+    }
+    
+    class FormRecord {
+        -JTable table
+        +loadData()
+    }
+    
+    Main --> Student
+    Main --> Exam
+    Student --> Record
+    Exam --> MultipleChoiceQuestion
+    FormSignIn --> Main
+    FormRegister --> Main
+    FormBeginTest --> Main
+    FormTest --> Main
+    FormTeacher --> Main
+    FormStats --> Main
+    FormRecord --> Main
+    
+    Server --> DBAccess
+    DBAccess --> MyConnection
+    Server --> Student
+    Server --> Exam
+    Server --> Record
+            </div>
+        </div>
+
+        <h2>5. Component Diagram (Sơ đồ thành phần)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+graph TB
+    subgraph "Client Application"
+        UI[GUI Forms<br/>FormSignIn, FormRegister,<br/>FormBeginTest, FormTest,<br/>FormTeacher, FormStats,<br/>FormRecord]
+        Models[Models<br/>Student, Exam,<br/>Record, MultipleChoiceQuestion]
+        NetworkC[Network Client<br/>Socket, DataStream,<br/>ObjectStream]
+    end
+    
+    subgraph "Server Application"
+        Server[Server<br/>Request Handler]
+        DBAccess[DBAccess<br/>SQL Operations]
+        MyConn[MyConnection<br/>SQL Connection]
+    end
+    
+    subgraph "Database"
+        SQLServer[(SQL Server<br/>KIEMTRALTM)]
+        Tables[SINHVIEN<br/>GIAOVIEN<br/>MONHOC<br/>BODE<br/>BANGDIEM]
+    end
+    
+    UI --> Models
+    UI --> NetworkC
+    NetworkC <-->|Socket Port 1234| Server
+    Server --> DBAccess
+    DBAccess --> MyConn
+    MyConn -->|JDBC| SQLServer
+    SQLServer --> Tables
+            </div>
+        </div>
+
+        <h2>6. Deployment Diagram (Sơ đồ triển khai)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+graph TB
+    subgraph "Máy A (Server + Client)"
+        ServerApp[Server Application<br/>Port 1234]
+        ClientAppA[Client Application]
+        SQLServerA[(SQL Server<br/>localhost:1433)]
+    end
+    
+    subgraph "Máy B (Client only)"
+        ClientAppB[Client Application]
+    end
+    
+    subgraph "Network"
+        LAN[LAN Network]
+    end
+    
+    ServerApp --> SQLServerA
+    ClientAppA <-->|localhost| ServerApp
+    ClientAppB <-->|IP Máy A| ServerApp
+    ServerApp <--> LAN
+    ClientAppB <--> LAN
+            </div>
+        </div>
+
+        <h2>7. Database Schema (Sơ đồ cơ sở dữ liệu)</h2>
+        <div class="diagram-container">
+            <div class="mermaid">
+erDiagram
+    SINHVIEN {
+        string MASV PK
+        string HO
+        string TEN
+        date NGAYSINH
+        string DIACHI
+        string SODIENTHOAI
+        string EMAIL
+        string MAKHOA
+        string Username
+        string Password
+    }
+    
+    GIAOVIEN {
+        string MAGV PK
+        string HOGV
+        string TENGV
+        string MAKHOA
+        string Username
+        string Password
+    }
+    
+    MONHOC {
+        string MAMH PK
+        string TENMH
+        string MAKHOA
+    }
+    
+    BODE {
+        int CAUHOI PK
+        string MAMH FK
+        string MAGV FK
+        string NOIDUNG
+        string A
+        string B
+        string C
+        string D
+        string DAP_AN
+        string TRINHDO
+    }
+    
+    BANGDIEM {
+        int ID PK
+        string MASV FK
+        string MAMH FK
+        datetime NGAYTHI
+        int DIEMTHI
+        string TRINHDO
+        int SOCAUDUNG
+        int TONGCAU
+    }
+    
+    SINHVIEN ||--o{ BANGDIEM : "có"
+    GIAOVIEN ||--o{ BODE : "tạo"
+    MONHOC ||--o{ BODE : "thuộc"
+    MONHOC ||--o{ BANGDIEM : "thi"
+            </div>
+        </div>
+
+        <h2>8. Bảng tóm tắt các lệnh giao tiếp</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Lệnh</th>
+                    <th>Mô tả</th>
+                    <th>Dữ liệu gửi</th>
+                    <th>Dữ liệu nhận</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>testconnection</strong></td>
+                    <td>Test kết nối SQL Server</td>
+                    <td>sqlUser, sqlPass</td>
+                    <td>"SUCCESS" hoặc "FAILED"</td>
+                </tr>
+                <tr>
+                    <td><strong>signin</strong></td>
+                    <td>Đăng nhập</td>
+                    <td>username, password</td>
+                    <td>Student object (hoặc null)</td>
+                </tr>
+                <tr>
+                    <td><strong>register</strong></td>
+                    <td>Đăng ký tài khoản</td>
+                    <td>ho, ten, dobStr, diachi, phone, email, maKhoa, username, password</td>
+                    <td>"SUCCESS", "EXISTS", hoặc "FAILED"</td>
+                </tr>
+                <tr>
+                    <td><strong>gettest</strong></td>
+                    <td>Lấy đề thi</td>
+                    <td>level (A/B/C)</td>
+                    <td>Exam object (10 câu hỏi)</td>
+                </tr>
+                <tr>
+                    <td><strong>write</strong></td>
+                    <td>Ghi kết quả thi</td>
+                    <td>studentId, datetime, score, level</td>
+                    <td>ArrayList&lt;Record&gt;</td>
+                </tr>
+                <tr>
+                    <td><strong>examhistories</strong></td>
+                    <td>Lấy lịch sử thi</td>
+                    <td>studentId</td>
+                    <td>ArrayList&lt;Record&gt;</td>
+                </tr>
+                <tr>
+                    <td><strong>addquestion</strong></td>
+                    <td>Thêm câu hỏi (giáo viên)</td>
+                    <td>magv, noidung, A, B, C, D, dapan, trinhdo</td>
+                    <td>"SUCCESS" hoặc "FAILED"</td>
+                </tr>
+                <tr>
+                    <td><strong>getstats</strong></td>
+                    <td>Lấy bảng xếp hạng Top 3</td>
+                    <td>trinhdo (A/B/C)</td>
+                    <td>String (danh sách Top 3)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            <h4>📌 Thông tin kỹ thuật:</h4>
+            <ul>
+                <li><strong>Server Port:</strong> 1234</li>
+                <li><strong>SQL Server Port:</strong> 1433</li>
+                <li><strong>Protocol:</strong> TCP/IP Socket</li>
+                <li><strong>Data Format:</strong> UTF-8 String, Java Object Serialization</li>
+                <li><strong>Cấu trúc đề thi:</strong> 10 câu hỏi ngẫu nhiên, mỗi câu 10 điểm, tổng 100 điểm</li>
+                <li><strong>Thời gian thi:</strong> 30 giây/câu</li>
+                <li><strong>Trình độ:</strong> A (Cơ bản), B (Trung bình), C (Nâng cao)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35
+            }
+        });
+    </script>
+</body>
+</html>
+
